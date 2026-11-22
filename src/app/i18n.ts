@@ -76,6 +76,9 @@ export interface TranslationKeys {
   fetchBggError: string;
   showMoreDescription: string;
   showLessDescription: string;
+  details: string;
+  hideDetails: string;
+  bggTokenRequiredHint: string;
 
   // Polls
   communityPolls: string;
@@ -146,7 +149,7 @@ export const translationsPl: TranslationKeys = {
 </div>
 
 <div class="help-section">
-  <h3>Tabela gier i widoczność kolumn (AG-Grid)</h3>
+  <h3>Tabela gier i widoczność kolumn</h3>
   <p>
     Tabela pozwala na szczegółowe przeglądanie, wyszukiwanie i sortowanie danych.
   </p>
@@ -232,6 +235,9 @@ export const translationsPl: TranslationKeys = {
   fetchBggError: "Nie udało się pobrać danych z BGG",
   showMoreDescription: "Rozwiń opis",
   showLessDescription: "Zwiń opis",
+  details: "Szczegóły",
+  hideDetails: "Zwiń",
+  bggTokenRequiredHint: "Wymagany token BGG API (skonfiguruj w menu Opcje)",
 
   communityPolls: "Opinie społeczności BGG",
   playerCountPoll: "Liczba graczy",
@@ -381,6 +387,9 @@ export const translationsEn: TranslationKeys = {
   fetchBggError: "Failed to fetch data from BGG",
   showMoreDescription: "Show more description",
   showLessDescription: "Show less description",
+  details: "Details",
+  hideDetails: "Hide",
+  bggTokenRequiredHint: "BGG API token required (configure in Options menu)",
 
   communityPolls: "BGG Community Polls",
   playerCountPoll: "Player Count",

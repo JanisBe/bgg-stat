@@ -132,3 +132,10 @@ Defines every CSV field the app knows about:
 ## Deployment
 
 The app is deployed to GitHub Pages using `angular-cli-ghpages`. The production build sets `filePath` to point to the bundled `collection.csv` so the example collection loads automatically on the live site.
+
+---
+
+## Agent Guidelines & Rules
+
+- **Do NOT delete, discard, or revert modified/uncommitted files** (e.g. using `git checkout`, `git restore`, or file deletion tools) without explicit user instruction. Any modified or uncommitted files may be direct edits made by the user (such as updated data files or code).
+

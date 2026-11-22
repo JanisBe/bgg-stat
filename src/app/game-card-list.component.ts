@@ -10,6 +10,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { I18nService } from './i18n';
 import { DataPoint } from './models';
+import { GameBggDetailsComponent } from './game-bgg-details.component';
 
 type SortOption = 'rating' | 'weight' | 'name' | 'rank';
 
@@ -17,7 +18,7 @@ type SortOption = 'rating' | 'weight' | 'name' | 'rank';
   selector: 'app-game-card-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, GameBggDetailsComponent],
   template: `
     <div class="card-list-wrapper" [class.dark-theme]="isDarkMode()">
       <div class="list-controls">
@@ -82,7 +83,26 @@ type SortOption = 'rating' | 'weight' | 'name' | 'rank';
           >
             <div class="card-main">
               <div class="card-title-row">
-                <h4 class="card-title">{{ game.objectname || game.name }}</h4>
+                <div class="card-title-and-btn">
+                  <h4 class="card-title">{{ game.objectname || game.name }}</h4>
+                  @if (game.objectid) {
+                    <button
+                      type="button"
+                      class="details-btn"
+                      [class.active]="isDetailsExpanded(game.objectid)"
+                      (click)="toggleDetails($event, game)"
+                      [title]="isDetailsExpanded(game.objectid) ? t.hideDetails : t.details"
+                      [attr.aria-expanded]="isDetailsExpanded(game.objectid)"
+                    >
+                      <svg class="details-icon" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                      </svg>
+                      <span>{{ isDetailsExpanded(game.objectid) ? t.hideDetails : t.details }}</span>
+                    </button>
+                  }
+                </div>
                 @if (game.itemtype === 'expansion') {
                   <span class="type-pill expansion-pill">{{ t.expansions }}</span>
                 }
@@ -153,6 +173,12 @@ type SortOption = 'rating' | 'weight' | 'name' | 'rank';
                   </span>
                 }
               </div>
+
+              @if (game.objectid && isDetailsExpanded(game.objectid)) {
+                <div class="card-bgg-details" (click)="$event.stopPropagation()">
+                  <app-game-bgg-details [objectId]="game.objectid" [showNoTokenHint]="true" />
+                </div>
+              }
             </div>
 
             <div class="card-actions">
@@ -341,6 +367,55 @@ type SortOption = 'rating' | 'weight' | 'name' | 'rank';
       gap: var(--space-xs);
     }
 
+    .card-title-and-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .details-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3xs);
+      background: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      border-radius: var(--radius-pill);
+      padding: var(--space-3xs) var(--space-xs);
+      font-family: var(--font-display);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      letter-spacing: var(--tracking-display);
+      color: var(--color-ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+      &:hover {
+        background: var(--color-paper-3);
+        color: var(--color-accent);
+        border-color: var(--color-accent);
+      }
+
+      &.active {
+        background: var(--color-accent);
+        color: var(--color-accent-ink);
+        border-color: var(--color-accent);
+
+        .details-icon {
+          color: var(--color-accent-ink);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-focus);
+      }
+    }
+
+    .details-icon {
+      flex-shrink: 0;
+      color: var(--color-muted);
+    }
+
     .card-title {
       margin: 0;
       font-family: var(--font-display);
@@ -481,6 +556,13 @@ type SortOption = 'rating' | 'weight' | 'name' | 'rank';
       }
     }
 
+    .card-bgg-details {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--rule-hair) solid var(--color-rule);
+      cursor: default;
+    }
+
     .empty-state {
       padding: var(--space-xl);
       text-align: center;
@@ -500,6 +582,8 @@ export class GameCardListComponent {
 
   readonly gameSelected = output<DataPoint>();
   readonly openBgg = output<string | number>();
+
+  readonly expandedGameIds = signal<Set<number>>(new Set());
 
   readonly searchQuery = signal<string>('');
   readonly currentSort = signal<SortOption>('rating');
@@ -577,6 +661,30 @@ export class GameCardListComponent {
 
   loadMore(): void {
     this.displayLimit.update((limit) => limit + 40);
+  }
+
+  isDetailsExpanded(objectId: string | number | undefined): boolean {
+    if (!objectId) return false;
+    return this.expandedGameIds().has(Number(objectId));
+  }
+
+  toggleDetails(event: Event, game: DataPoint): void {
+    event.stopPropagation();
+    if (!game.objectid) return;
+    const id = Number(game.objectid);
+    if (!id || Number.isNaN(id)) return;
+
+    const isExpanded = this.expandedGameIds().has(id);
+    if (isExpanded) {
+      this.expandedGameIds.update((set) => {
+        const next = new Set(set);
+        next.delete(id);
+        return next;
+      });
+    } else {
+      this.expandedGameIds.update((set) => new Set(set).add(id));
+      this.selectGame(game);
+    }
   }
 
   selectGame(game: DataPoint): void {
