@@ -223,6 +223,16 @@ import { BggThingDetails } from './bgg-xml/bgg-xml.models';
     </div>
   `,
   styles: [`
+    :host {
+      --poll-best: var(--color-accent);
+      --poll-rec: oklch(62% 0.10 220);
+      --poll-not: var(--color-rule);
+    }
+
+    :host-context(.dark-theme) {
+      --poll-rec: oklch(52% 0.09 220);
+    }
+
     .bgg-details-container {
       margin-top: var(--space-sm);
       padding-top: var(--space-sm);
@@ -486,26 +496,25 @@ import { BggThingDetails } from './bgg-xml/bgg-xml.models';
     }
 
     .bar-best {
-      background: var(--color-accent);
+      background: var(--poll-best);
     }
 
     .bar-rec {
-      background: var(--color-muted);
+      background: var(--poll-rec);
     }
 
     .bar-not {
-      background: var(--color-rule);
+      background: var(--poll-not);
     }
 
     .age-bar-fill {
       height: 100%;
-      background: var(--color-accent);
+      background: var(--poll-rec);
       border-radius: var(--radius-pill);
     }
 
-    .top-age {
-      background: var(--color-accent);
-      box-shadow: 0 0 4px var(--color-accent);
+    .age-bar-fill.top-age {
+      background: var(--poll-best);
     }
 
     .poll-row-value {
@@ -544,14 +553,14 @@ import { BggThingDetails } from './bgg-xml/bgg-xml.models';
     }
 
     .legend-dot {
-      width: 6px;
-      height: 6px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
     }
 
-    .dot-best { background: var(--color-accent); }
-    .dot-rec { background: var(--color-muted); }
-    .dot-not { background: var(--color-rule); }
+    .dot-best { background: var(--poll-best); }
+    .dot-rec { background: var(--poll-rec); }
+    .dot-not { background: var(--poll-not); }
   `]
 })
 export class GameBggDetailsComponent {
